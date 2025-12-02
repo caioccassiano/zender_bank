@@ -1,0 +1,13 @@
+package com.br.zender.zender_bank;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class ZenderBankApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(ZenderBankApplication.class, args);
+	}
+
+}
