@@ -1,0 +1,52 @@
+package com.br.zender.zender_bank.entities;
+
+import com.br.zender.zender_bank.entities.enums.UserStatus;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.util.UUID;
+
+@Entity(name = "users")
+@Table(name = "zender_users")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private UUID id;
+
+    private String firstName;
+
+    private String lastName;
+
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    private String password;
+
+    private BigDecimal balance;
+
+    @Enumerated
+    private UserStatus status;
+
+
+    public void ensureIsActive() throws Exception {
+        if(this.status == UserStatus.INACTIVE){
+            throw new Exception("User is not active");
+        }
+    }
+
+    public void ensureUserCanWithdraw(BigDecimal amount) throws Exception {
+        if(amount.compareTo(this.balance) < 0){
+            throw new Exception("Insufficient balance");
+        }
+    }
+
+}
