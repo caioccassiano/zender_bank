@@ -10,6 +10,8 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.UUID;
 
@@ -18,7 +20,6 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 public class Transaction {
 
     @Id
@@ -28,7 +29,7 @@ public class Transaction {
     private BigDecimal amount;
 
     @CreationTimestamp
-    private String date;
+    private Instant createdAt;
 
     @Enumerated
     private TransactionType transactionType;
@@ -40,6 +41,30 @@ public class Transaction {
     @ManyToOne
     @JoinColumn(name = "receiver_id")
     private User receiver;
+
+
+    private Transaction(
+            BigDecimal amount,
+            TransactionType type,
+            User sender,
+            User receiver) {
+        this.amount = amount;
+        this.transactionType = type;
+        this.sender = sender;
+        this.receiver = receiver;
+    }
+
+    public static Transaction withdraw(User sender, BigDecimal amount) {
+        return new Transaction(amount, TransactionType.WITHDRAW, sender, null);
+    }
+
+    public static Transaction deposit(User receiver, BigDecimal amount) {
+        return new Transaction(amount, TransactionType.DEPOSIT, null, receiver);
+    }
+
+    public static Transaction transfer(User sender, User receiver, BigDecimal amount) {
+        return new Transaction(amount, TransactionType.TRANSFER, sender, receiver);
+    }
 
 
 }
