@@ -1,5 +1,7 @@
 package com.br.zender.zender_bank.dtos.user.requests;
 
+import com.br.zender.zender_bank.entities.enums.UserRole;
+
 import java.math.BigDecimal;
 
 public record CreateUserDTO(
@@ -8,6 +10,8 @@ public record CreateUserDTO(
         String lastName,
 
         String email,
+
+        UserRole role,
 
         String password,
 

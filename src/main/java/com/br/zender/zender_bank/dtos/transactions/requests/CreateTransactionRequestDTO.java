@@ -5,7 +5,7 @@ import com.br.zender.zender_bank.entities.enums.TransactionType;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-public record CreateTransactionRequestDTO(
+public record  CreateTransactionRequestDTO(
         UUID sender,
         UUID receiver,
         BigDecimal amount,
