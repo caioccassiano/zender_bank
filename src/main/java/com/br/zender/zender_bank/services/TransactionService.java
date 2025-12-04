@@ -1,19 +1,26 @@
 package com.br.zender.zender_bank.services;
 
 import com.br.zender.zender_bank.dtos.transactions.requests.CreateTransactionRequestDTO;
+import com.br.zender.zender_bank.dtos.transactions.requests.DepositRequestDTO;
+import com.br.zender.zender_bank.dtos.transactions.requests.TransferRequestDTO;
+import com.br.zender.zender_bank.dtos.transactions.requests.WithdrawRequestDTO;
 import com.br.zender.zender_bank.dtos.transactions.responses.DepositResponseDTO;
+import com.br.zender.zender_bank.dtos.transactions.responses.TransactionResponseDTO;
 import com.br.zender.zender_bank.dtos.transactions.responses.TransferResponseDTO;
 import com.br.zender.zender_bank.dtos.transactions.responses.WithdrawResponseDTO;
 import com.br.zender.zender_bank.entities.Transaction;
 import com.br.zender.zender_bank.entities.User;
 import com.br.zender.zender_bank.entities.enums.TransactionType;
 import com.br.zender.zender_bank.repositories.TransactionRepository;
+import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 
 @Service
@@ -25,99 +32,78 @@ public class TransactionService {
     @Autowired
     private UserService userService;
 
-    public Object save(CreateTransactionRequestDTO transaction) throws Exception {
-
-        User sender = this.userService.findUserById(transaction.sender());
-        User receiver = this.userService.findUserById(transaction.receiver());
-
-        var newTransaction = new Transaction();
-        newTransaction.setSender(sender);
-        newTransaction.setAmount(transaction.amount());
-        newTransaction.setTransactionType(transaction.transactionType());
-
-
-        switch (transaction.transactionType()) {
-            case WITHDRAW -> {
-                WithdrawResponseDTO response =
-                        this.withdraw(sender, transaction.amount());
-                this.transactionRepository.save(newTransaction);
-                return response;
-            }
-
-            case DEPOSIT -> {
-                DepositResponseDTO response =
-                        this.deposit(sender, transaction.amount());
-                this.transactionRepository.save(newTransaction);
-                return response;
-            }
-
-            case TRANSFER -> {
-                newTransaction.setReceiver(receiver);
-                TransferResponseDTO response =
-                        this.transfer(sender, receiver, transaction.amount());
-                this.transactionRepository.save(newTransaction);
-                return response;
-
-            }
-
-
-        }
-
-
-        throw  new Exception("Invalid transaction type");
-    }
-
-    public WithdrawResponseDTO withdraw(User sender, BigDecimal amount) throws Exception {
-        sender.ensureUserCanWithdraw(amount);
+    @Transactional
+    public TransactionResponseDTO withdraw(WithdrawRequestDTO request) throws Exception {
+        User sender = this.userService.findUserById(request.id());
+        sender.ensureIsActive();
+        BigDecimal amount = request.amount();
+        sender.ensureUserHasEnoughBalance(amount);
         BigDecimal newBalance = sender.getBalance().subtract(amount);
         sender.setBalance(newBalance);
         this.userService.save(sender);
-        return new WithdrawResponseDTO(
-                sender.getId(),
-                sender.getFirstName(),
-                newBalance,
-                LocalDateTime.now(),
-                TransactionType.WITHDRAW
-        );
+        var transaction = Transaction.withdraw(sender, amount);
+
+        this.transactionRepository.save(transaction);
+        return toResponse(transaction);
 
     }
 
-
-    public DepositResponseDTO deposit(User sender, @NotNull BigDecimal amount) throws Exception {
-        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new Exception("Amount must be greater than 0");
-        }
-        BigDecimal newBalance = sender.getBalance().add(amount);
-        sender.setBalance(newBalance);
-        this.userService.save(sender);
-        return new DepositResponseDTO(
-                sender.getId(),
-                sender.getFirstName(),
-                newBalance,
-                LocalDateTime.now(),
-                TransactionType.DEPOSIT
-        );
-    }
-
-    public TransferResponseDTO transfer(User sender, User receiver, @NotNull BigDecimal amount) throws Exception {
+    @Transactional
+    public TransactionResponseDTO deposit(DepositRequestDTO request) throws Exception {
+        User receiver = this.userService.findUserById(request.receiver_id());
         receiver.ensureIsActive();
-        this.userService.validateTransaction(sender, amount);
-        BigDecimal newBalanceSender = sender.getBalance().subtract(amount);
-        sender.setBalance(newBalanceSender);
-        this.userService.save(sender);
-        BigDecimal newBalanceReceiver = receiver.getBalance().add(amount);
-        receiver.setBalance(newBalanceReceiver);
+        receiver.setBalance(receiver.getBalance().add(request.amount()));
         this.userService.save(receiver);
-        return new TransferResponseDTO(
-                sender.getId(),
-                sender.getFirstName(),
-                receiver.getId(),
-                receiver.getFirstName(),
-                amount,
-                LocalDateTime.now(),
-                TransactionType.TRANSFER
-        );
-
+        var transaction = Transaction.deposit(receiver, request.amount());
+        this.transactionRepository.save(transaction);
+        return toResponse(transaction);
     }
+
+    public TransactionResponseDTO transfer(TransferRequestDTO request) throws Exception {
+        User sender = this.userService.findUserById(request.sender());
+        User receiver = this.userService.findUserById(request.receiver());
+        sender.ensureIsActive();
+        receiver.ensureIsActive();
+        sender.ensureUserHasEnoughBalance(request.amount());
+        sender.setBalance(sender.getBalance().subtract(request.amount()));
+        receiver.setBalance(receiver.getBalance().add(request.amount()));
+
+        var transaction = Transaction.transfer(sender, receiver, request.amount());
+        this.transactionRepository.save(transaction);
+
+        return toResponse(transaction);
+    }
+
+
+    // Mapper
+    private TransactionResponseDTO toResponse(Transaction transaction) {
+        UUID senderId = transaction.getSender() != null
+                ? transaction.getSender().getId()
+                : null;
+
+        String senderName = transaction.getSender() != null
+                ? transaction.getSender().getFirstName()
+                : null;
+
+        UUID receiverId = transaction.getReceiver() != null
+                ? transaction.getReceiver().getId()
+                : null;
+
+        String receiverName = transaction.getReceiver() != null
+                ? transaction.getReceiver().getFirstName()
+                : null;
+
+        return new TransactionResponseDTO(
+                transaction.getId(),
+                transaction.getTransactionType(),
+                transaction.getAmount(),
+                senderId,
+                senderName,
+                receiverId,
+                receiverName,
+                transaction.getCreatedAt()
+        );
+    }
+
 
 }

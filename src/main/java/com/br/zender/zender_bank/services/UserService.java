@@ -2,6 +2,7 @@ package com.br.zender.zender_bank.services;
 
 import com.br.zender.zender_bank.dtos.user.requests.CreateUserDTO;
 import com.br.zender.zender_bank.dtos.user.responses.CreateUserResponseDTO;
+import com.br.zender.zender_bank.dtos.user.responses.UserResponseDTO;
 import com.br.zender.zender_bank.entities.User;
 import com.br.zender.zender_bank.entities.enums.UserStatus;
 import com.br.zender.zender_bank.repositories.UserRepository;
@@ -10,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -24,6 +26,7 @@ public class UserService {
         BeanUtils.copyProperties(createUserDTO, userEntity);
 
         userEntity.setStatus(UserStatus.ACTIVE);
+        userEntity.setBalance(BigDecimal.ZERO);
 
         this.userRepository.save(userEntity);
 
@@ -31,7 +34,9 @@ public class UserService {
                 userEntity.getId(),
                 userEntity.getFirstName(),
                 userEntity.getLastName(),
-                userEntity.getStatus()
+                userEntity.getRole(),
+                userEntity.getStatus(),
+                userEntity.getCreatedAt()
         );
 
     }
@@ -51,6 +56,42 @@ public class UserService {
     public void save(User user) {
         this.userRepository.save(user);
     }
+
+    public List<UserResponseDTO> listUsers() {
+        return this.userRepository.findAll()
+                .stream()
+                .map(user -> new UserResponseDTO(
+                        user.getId(),
+                        user.getFirstName(),
+                        user.getLastName(),
+                        user.getRole(),
+                        user.getEmail(),
+                        user.getStatus(),
+                        user.getBalance(),
+                        user.getCreatedAt()
+                ))
+                .toList();
+    }
+
+    public UserResponseDTO getUserById(UUID id) {
+        User user = userRepository.findUserById(id)
+                .orElseThrow(
+                        () -> new RuntimeException("User not found")
+                );
+        return new UserResponseDTO(
+                user.getId(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getRole(),
+                user.getEmail(),
+                user.getStatus(),
+                user.getBalance(),
+                user.getCreatedAt()
+        );
+    }
+
+
+
 
 
 
