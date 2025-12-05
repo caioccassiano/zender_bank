@@ -1,25 +1,18 @@
 package com.br.zender.zender_bank.services;
 
-import com.br.zender.zender_bank.dtos.transactions.requests.CreateTransactionRequestDTO;
 import com.br.zender.zender_bank.dtos.transactions.requests.DepositRequestDTO;
 import com.br.zender.zender_bank.dtos.transactions.requests.TransferRequestDTO;
 import com.br.zender.zender_bank.dtos.transactions.requests.WithdrawRequestDTO;
-import com.br.zender.zender_bank.dtos.transactions.responses.DepositResponseDTO;
 import com.br.zender.zender_bank.dtos.transactions.responses.TransactionResponseDTO;
-import com.br.zender.zender_bank.dtos.transactions.responses.TransferResponseDTO;
-import com.br.zender.zender_bank.dtos.transactions.responses.WithdrawResponseDTO;
 import com.br.zender.zender_bank.entities.Transaction;
 import com.br.zender.zender_bank.entities.User;
-import com.br.zender.zender_bank.entities.enums.TransactionType;
 import com.br.zender.zender_bank.repositories.TransactionRepository;
 import jakarta.transaction.Transactional;
-import jakarta.validation.constraints.NotNull;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 
@@ -106,4 +99,19 @@ public class TransactionService {
     }
 
 
+    public List<TransactionResponseDTO> listAllTransactions() {
+        List<Transaction> transactions = this.transactionRepository.findAll();
+        return transactions.stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public List<TransactionResponseDTO> listAllTransactionsByUserId(UUID userId) {
+        List<Transaction> transactions = this.transactionRepository.
+                findBySender_IdOrReceiver_Id(userId,userId);
+        return transactions.stream()
+                .map(this::toResponse)
+                .toList();
+
+    }
 }
