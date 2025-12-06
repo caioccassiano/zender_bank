@@ -6,8 +6,11 @@ import com.br.zender.zender_bank.dtos.user.responses.UserResponseDTO;
 import com.br.zender.zender_bank.entities.User;
 import com.br.zender.zender_bank.entities.enums.UserStatus;
 import com.br.zender.zender_bank.repositories.UserRepository;
+import jdk.jshell.spi.ExecutionControl;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -20,13 +23,23 @@ public class UserService {
     @Autowired
     private UserRepository userRepository;
 
-    public CreateUserResponseDTO createUser(CreateUserDTO createUserDTO) {
+    @Autowired
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+    public CreateUserResponseDTO createUser(CreateUserDTO createUserDTO) throws Exception {
+        if(this.userRepository.findUserByEmail(createUserDTO.email()).isPresent()){
+            throw new Exception("User already exists");
+        }
+
         var userEntity = new User();
 
         BeanUtils.copyProperties(createUserDTO, userEntity);
 
+        String encryptedPassword = this.passwordEncoder.encode(createUserDTO.password());
+
         userEntity.setStatus(UserStatus.ACTIVE);
         userEntity.setBalance(BigDecimal.ZERO);
+        userEntity.setPassword(encryptedPassword);
 
         this.userRepository.save(userEntity);
 

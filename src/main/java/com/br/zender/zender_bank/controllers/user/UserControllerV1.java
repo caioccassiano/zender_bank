@@ -21,7 +21,7 @@ public class UserControllerV1 {
     private UserService userService;
 
     @PostMapping
-    public ResponseEntity<CreateUserResponseDTO> createUser(@RequestBody CreateUserDTO createUserDTO) {
+    public ResponseEntity<CreateUserResponseDTO> createUser(@RequestBody CreateUserDTO createUserDTO) throws Exception {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(userService.createUser(createUserDTO));
     }
