@@ -1,4 +1,4 @@
-package com.br.zender.zender_bank.services;
+package com.br.zender.zender_bank.services.auth;
 
 import com.br.zender.zender_bank.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;

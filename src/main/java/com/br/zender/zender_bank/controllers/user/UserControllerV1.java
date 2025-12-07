@@ -4,7 +4,7 @@ package com.br.zender.zender_bank.controllers.user;
 import com.br.zender.zender_bank.dtos.user.requests.CreateUserDTO;
 import com.br.zender.zender_bank.dtos.user.responses.CreateUserResponseDTO;
 import com.br.zender.zender_bank.dtos.user.responses.UserResponseDTO;
-import com.br.zender.zender_bank.services.UserService;
+import com.br.zender.zender_bank.services.users.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

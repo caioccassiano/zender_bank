@@ -1,4 +1,4 @@
-package com.br.zender.zender_bank.services;
+package com.br.zender.zender_bank.services.transactions;
 
 import com.br.zender.zender_bank.dtos.transactions.requests.DepositRequestDTO;
 import com.br.zender.zender_bank.dtos.transactions.requests.TransferRequestDTO;
@@ -7,6 +7,7 @@ import com.br.zender.zender_bank.dtos.transactions.responses.TransactionResponse
 import com.br.zender.zender_bank.entities.Transaction;
 import com.br.zender.zender_bank.entities.User;
 import com.br.zender.zender_bank.repositories.TransactionRepository;
+import com.br.zender.zender_bank.services.users.UserService;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -52,6 +53,7 @@ public class TransactionService {
         return toResponse(transaction);
     }
 
+    @Transactional
     public TransactionResponseDTO transfer(TransferRequestDTO request) throws Exception {
         User sender = this.userService.findUserById(request.sender());
         User receiver = this.userService.findUserById(request.receiver());
@@ -113,5 +115,10 @@ public class TransactionService {
                 .map(this::toResponse)
                 .toList();
 
+    }
+
+    public TransactionResponseDTO getTransactionById(UUID id){
+        Transaction transaction = this.transactionRepository.findById(id).orElse(null);
+        return toResponse(transaction);
     }
 }

@@ -1,4 +1,4 @@
-package com.br.zender.zender_bank.services;
+package com.br.zender.zender_bank.services.users;
 
 import com.br.zender.zender_bank.dtos.user.requests.CreateUserDTO;
 import com.br.zender.zender_bank.dtos.user.responses.CreateUserResponseDTO;
@@ -6,7 +6,6 @@ import com.br.zender.zender_bank.dtos.user.responses.UserResponseDTO;
 import com.br.zender.zender_bank.entities.User;
 import com.br.zender.zender_bank.entities.enums.UserStatus;
 import com.br.zender.zender_bank.repositories.UserRepository;
-import jdk.jshell.spi.ExecutionControl;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -38,7 +37,6 @@ public class UserService {
         String encryptedPassword = this.passwordEncoder.encode(createUserDTO.password());
 
         userEntity.setStatus(UserStatus.ACTIVE);
-        userEntity.setBalance(BigDecimal.ZERO);
         userEntity.setPassword(encryptedPassword);
 
         this.userRepository.save(userEntity);
@@ -67,7 +65,7 @@ public class UserService {
     }
 
     public void save(User user) {
-        this.userRepository.save(user);
+         this.userRepository.save(user);
     }
 
     public List<UserResponseDTO> listUsers() {
@@ -102,7 +100,6 @@ public class UserService {
                 user.getCreatedAt()
         );
     }
-
 
 
 

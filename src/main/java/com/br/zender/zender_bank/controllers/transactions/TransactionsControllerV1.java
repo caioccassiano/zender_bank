@@ -6,7 +6,7 @@ import com.br.zender.zender_bank.dtos.transactions.requests.GetUserTransactionsD
 import com.br.zender.zender_bank.dtos.transactions.requests.TransferRequestDTO;
 import com.br.zender.zender_bank.dtos.transactions.requests.WithdrawRequestDTO;
 import com.br.zender.zender_bank.dtos.transactions.responses.TransactionResponseDTO;
-import com.br.zender.zender_bank.services.TransactionService;
+import com.br.zender.zender_bank.services.transactions.TransactionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
