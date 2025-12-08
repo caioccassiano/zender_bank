@@ -53,17 +53,8 @@ public class User implements UserDetails {
     private Instant createdAt;
 
 
-    public void ensureIsActive() throws Exception {
-        if(this.status == UserStatus.INACTIVE){
-            throw new Exception("User is not active");
-        }
-    }
-
-    public void ensureUserHasEnoughBalance(BigDecimal amount) throws Exception {
-        if(amount.compareTo(this.balance) >= 0){
-            throw new Exception("Insufficient balance");
-        }
-
+    public boolean isActive() {
+        return this.status == UserStatus.ACTIVE;
     }
 
     public boolean isAdmin() {

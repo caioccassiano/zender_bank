@@ -5,6 +5,8 @@ import com.br.zender.zender_bank.dtos.user.responses.CreateUserResponseDTO;
 import com.br.zender.zender_bank.dtos.user.responses.UserResponseDTO;
 import com.br.zender.zender_bank.entities.User;
 import com.br.zender.zender_bank.entities.enums.UserStatus;
+import com.br.zender.zender_bank.exceptions.UserInactiveException;
+import com.br.zender.zender_bank.exceptions.UserNotFound;
 import com.br.zender.zender_bank.repositories.UserRepository;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,9 +27,9 @@ public class UserService {
     @Autowired
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public CreateUserResponseDTO createUser(CreateUserDTO createUserDTO) throws Exception {
+    public CreateUserResponseDTO createUser(CreateUserDTO createUserDTO) {
         if(this.userRepository.findUserByEmail(createUserDTO.email()).isPresent()){
-            throw new Exception("User already exists");
+            throw new UserNotFound("User already exists");
         }
 
         var userEntity = new User();
@@ -52,16 +54,9 @@ public class UserService {
 
     }
 
-    public void validateTransaction(User sender, BigDecimal amount) throws Exception {
-        if(sender.getBalance().compareTo(amount) <= 0) {
-            throw new Exception("You don't have enough balance");
-        }
-    }
-
-
-
     public User findUserById(UUID id) {
-        return this.userRepository.findById(id).orElse(null);
+        return this.userRepository.findById(id)
+                .orElseThrow(()-> new UserNotFound("User not found"));
     }
 
     public void save(User user) {
@@ -87,7 +82,7 @@ public class UserService {
     public UserResponseDTO getUserById(UUID id) {
         User user = userRepository.findUserById(id)
                 .orElseThrow(
-                        () -> new RuntimeException("User not found")
+                        () -> new UserNotFound("User not found")
                 );
         return new UserResponseDTO(
                 user.getId(),
@@ -100,6 +95,9 @@ public class UserService {
                 user.getCreatedAt()
         );
     }
+
+
+
 
 
 

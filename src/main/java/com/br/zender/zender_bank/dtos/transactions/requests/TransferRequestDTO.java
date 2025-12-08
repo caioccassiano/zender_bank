@@ -6,7 +6,6 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 public record TransferRequestDTO(
-        UUID sender,
         UUID receiver,
         BigDecimal amount
 ) {
